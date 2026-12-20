@@ -6,6 +6,19 @@ brew trust openkubes/tap   # Homebrew 7 and later: allow formulae from this tap
 brew install ok-fleet      # installs the ok2 command
 ```
 
+Install the OpenKubes lifecycle CLI alongside OK Fleet:
+
+```sh
+brew install openkubes/tap/ok
+ok version
+```
+
+Run `brew upgrade openkubes/tap/ok` to update the CLI or `brew uninstall openkubes/tap/ok`
+to remove it. The formula installs the [official CLI bundle](https://github.com/openkubes/ok-cluster/releases/tag/v1.2.0)
+for macOS or Linux on arm64 or amd64, pinned by SHA-256. BYOH installation uses the
+separately signed runtime on macOS arm64, Linux arm64, and Linux amd64. See the
+[installation guide](https://github.com/openkubes/ok-cluster/blob/v1.2.0/docs/byoh-installation.md).
+
 Homebrew 7 refuses to load formulae from a third-party tap until you trust it
 ("Refusing to load formula … from untrusted tap"). `brew trust openkubes/tap`
 records that decision for this tap only; `brew untrust openkubes/tap` reverts it.

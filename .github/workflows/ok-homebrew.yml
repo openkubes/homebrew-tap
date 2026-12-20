@@ -1,0 +1,88 @@
+name: Verify the ok Homebrew formula
+
+on:
+  pull_request:
+    paths:
+      - Formula/ok.rb
+      - .github/workflows/ok-homebrew.yml
+  push:
+    branches:
+      - distribution/ok-v1.2.0
+    paths:
+      - Formula/ok.rb
+      - .github/workflows/ok-homebrew.yml
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Verify install, upgrade, coexistence and uninstall
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ $RUNNER_OS == Linux ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew tap openkubes/tap "$GITHUB_WORKSPACE"
+          if brew help trust >/dev/null 2>&1; then brew trust openkubes/tap; fi
+          bin="$(brew --prefix)/bin"
+          tap="$(brew --repository openkubes/tap)"
+          formula="$tap/Formula/ok.rb"
+          test ! -e "$bin/ok" && test ! -L "$bin/ok"
+          brew install openkubes/tap/ok-fleet
+          brew test openkubes/tap/ok-fleet
+          fleet_sha=$(openssl dgst -sha256 "$bin/ok2")
+          current=$(sed -nE 's/^  version "([0-9.]+)"$/\1/p' "$formula")
+          brew install openkubes/tap/ok
+          brew test openkubes/tap/ok
+          [[ $("$bin/ok" version) == "v$current "* ]]
+          test "$(openssl dgst -sha256 "$bin/ok2")" = "$fleet_sha"
+          brew uninstall openkubes/tap/ok
+          test ! -e "$bin/ok" && test ! -L "$bin/ok"
+
+          cp "$formula" "$RUNNER_TEMP/ok-current.rb"
+          python3 - "$formula" "$current" <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          path, current = Path(sys.argv[1]), sys.argv[2]
+          old = '1.1.1'
+          shas = {
+              'darwin-amd64': '7a57f8ff442ec093954f011d9febce2a0e25c1cd099501d1c9928435f4c87192',
+              'darwin-arm64': '9a144b95303236cdf0b7931c49d99ec8bb898d404a397c67284c88ccc16d6ba1',
+              'linux-amd64': 'c6eded013eaa32e6e55fc64ff19fa13b12acf15378e10acb10da5bcc1b839b87',
+              'linux-arm64': '618aa1a5e652ff9d4178a663b3500c66d950fbff1d6dbc3e44538dd7a9581972',
+          }
+          old_formula, count = re.subn(
+              r'(ok-v' + re.escape(current) + r'-(darwin|linux)-(arm64|amd64)\.tar\.gz"\n\s+sha256 ")[a-f0-9]{64}',
+              lambda match: match[1] + shas[f'{match[2]}-{match[3]}'],
+              path.read_text(),
+          )
+          assert count == len(shas)
+          path.write_text(old_formula.replace(f'version "{current}"', f'version "{old}"').replace(f'v{current}', f'v{old}'))
+          PY
+          brew install openkubes/tap/ok
+          test "$("$bin/ok" version)" = 'v1.1.1 37e590d6663139353a831d8494bb20398ea9f1dd'
+          cp "$RUNNER_TEMP/ok-current.rb" "$formula"
+          brew upgrade openkubes/tap/ok
+          [[ $("$bin/ok" version) == "v$current "* ]]
+          brew test openkubes/tap/ok
+          brew uninstall openkubes/tap/ok
+          test ! -e "$bin/ok" && test ! -L "$bin/ok"
+          test "$(openssl dgst -sha256 "$bin/ok2")" = "$fleet_sha"
+          "$bin/ok2" --help | grep -q '^OK Fleet'
+          echo 'PASS: clean install, upgrade from v1.1.1, bundle verification, ok2 coexistence and uninstall'
