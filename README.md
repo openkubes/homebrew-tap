@@ -18,6 +18,8 @@ to remove it. The formula installs the [official CLI bundle](https://github.com/
 for macOS or Linux on arm64 or amd64, pinned by SHA-256. BYOH installation uses the
 separately signed runtime on macOS arm64, Linux arm64, and Linux amd64. See the
 [installation guide](https://github.com/openkubes/ok-cluster/blob/v1.2.0/docs/byoh-installation.md).
+If an older `ok` appears earlier on `PATH`, check the Homebrew installation with
+`"$(brew --prefix)/bin/ok" version`.
 
 Homebrew 7 refuses to load formulae from a third-party tap until you trust it
 ("Refusing to load formula … from untrusted tap"). `brew trust openkubes/tap`

@@ -5,6 +5,7 @@ on:
     paths:
       - Formula/ok.rb
       - .github/workflows/ok-homebrew.yml
+
 permissions:
   contents: read
 
@@ -35,6 +36,17 @@ jobs:
           bin="$(brew --prefix)/bin"
           tap="$(brew --repository openkubes/tap)"
           formula="$tap/Formula/ok.rb"
+          # Match a normal operator invocation, outside Homebrew's test-only Git shim.
+          verify_bundle() {
+            local check_home config
+            check_home=$(mktemp -d "$RUNNER_TEMP/ok-cli-home.XXXXXX")
+            config="$check_home/config.json"
+            env -i HOME="$check_home" PATH=/usr/bin:/bin LC_ALL=C \
+              "$bin/ok" config init --config "$config" --yes
+            env -i HOME="$check_home" PATH=/usr/bin:/bin LC_ALL=C \
+              "$bin/ok" config show --config "$config" |
+              grep -F 'verified (release bundle, release.txt matches)'
+          }
           test ! -e "$bin/ok" && test ! -L "$bin/ok"
           brew install openkubes/tap/ok-fleet
           brew test openkubes/tap/ok-fleet
@@ -42,6 +54,7 @@ jobs:
           current=$(sed -nE 's/^  version "([0-9.]+)"$/\1/p' "$formula")
           brew install openkubes/tap/ok
           brew test openkubes/tap/ok
+          verify_bundle
           [[ $("$bin/ok" version) == "v$current "* ]]
           test "$(openssl dgst -sha256 "$bin/ok2")" = "$fleet_sha"
           brew uninstall openkubes/tap/ok
@@ -74,6 +87,7 @@ jobs:
           brew upgrade openkubes/tap/ok
           [[ $("$bin/ok" version) == "v$current "* ]]
           brew test openkubes/tap/ok
+          verify_bundle
           brew uninstall openkubes/tap/ok
           test ! -e "$bin/ok" && test ! -L "$bin/ok"
           test "$(openssl dgst -sha256 "$bin/ok2")" = "$fleet_sha"
