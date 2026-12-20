@@ -5,13 +5,6 @@ on:
     paths:
       - Formula/ok.rb
       - .github/workflows/ok-homebrew.yml
-  push:
-    branches:
-      - distribution/ok-v1.2.0
-    paths:
-      - Formula/ok.rb
-      - .github/workflows/ok-homebrew.yml
-
 permissions:
   contents: read
 

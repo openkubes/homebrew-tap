@@ -34,6 +34,8 @@ class Ok < Formula
 
   test do
     assert_match "v#{version} ", shell_output("#{bin}/ok version")
+    # The bundle verifier invokes Git without Homebrew's shim environment.
+    ENV.prepend_path "PATH", "/usr/bin"
     config = testpath/"config.json"
     system bin/"ok", "config", "init", "--config", config, "--yes"
     assert_match "release bundle, release.txt matches",
