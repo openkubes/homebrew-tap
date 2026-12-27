@@ -1,28 +1,28 @@
 class Ok < Formula
   desc "OpenKubes cluster lifecycle CLI"
   homepage "https://github.com/openkubes/ok-cluster"
-  version "1.2.3"
+  version "1.2.4"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.3/ok-v1.2.3-darwin-arm64.tar.gz"
-      sha256 "0d43002b3b0d616a806a6adf26baa6dcd6bed95027b3cedd136f8aed7ce9d488"
+      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.4/ok-v1.2.4-darwin-arm64.tar.gz"
+      sha256 "b24ffeb9e875587e2950dae22f3a38f4c1e2a4ac4686afffaaa176da28bb2be3"
     end
     on_intel do
-      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.3/ok-v1.2.3-darwin-amd64.tar.gz"
-      sha256 "477c9b1095506ba7672a270c93934690917e3210e35276786c2780afdeae68ff"
+      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.4/ok-v1.2.4-darwin-amd64.tar.gz"
+      sha256 "576e82ebe5df19ec4c0aed5f83b7b2b4fcd8e9b8a76b8d9be99552f9c05cd60e"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.3/ok-v1.2.3-linux-arm64.tar.gz"
-      sha256 "7a9c8eeb03f471939ff8ed3858e3c1dd0037382ce78fe8b24b81a3c64dadb470"
+      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.4/ok-v1.2.4-linux-arm64.tar.gz"
+      sha256 "b084ffae149ada88d426ebf3f524c57c8d670536c4b36d4f923fab69ffac52de"
     end
     on_intel do
-      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.3/ok-v1.2.3-linux-amd64.tar.gz"
-      sha256 "e4e8a27a55ccdc3ed18456ef8417f1cc274d74a760c1d6ef891c522e9963d0fc"
+      url "https://github.com/openkubes/ok-cluster/releases/download/v1.2.4/ok-v1.2.4-linux-amd64.tar.gz"
+      sha256 "0abc7c6de045d681e8ac57676a4aabcfba7bc772198c5fa8025db23cb9551a1c"
     end
   end
 
