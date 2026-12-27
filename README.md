@@ -14,10 +14,11 @@ ok version
 ```
 
 Run `brew upgrade openkubes/tap/ok` to update the CLI or `brew uninstall openkubes/tap/ok`
-to remove it. The formula installs the [official CLI bundle](https://github.com/openkubes/ok-cluster/releases/tag/v1.2.3)
+to remove it. The formula installs the [official CLI bundle](https://github.com/openkubes/ok-cluster/releases/tag/v1.2.4)
 for macOS or Linux on arm64 or amd64, pinned by SHA-256. BYOH installation uses the
 separately signed runtime on macOS arm64, Linux arm64, and Linux amd64. See the
-[installation guide](https://github.com/openkubes/ok-cluster/blob/v1.2.3/docs/byoh-installation.md).
+[installation guide](https://github.com/openkubes/ok-cluster/blob/v1.2.4/docs/byoh-installation.md).
+Apple notarization is pending. Keep Gatekeeper enabled.
 If an older `ok` appears earlier on `PATH`, check the Homebrew installation with
 `"$(brew --prefix)/bin/ok" version`.
 
